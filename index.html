@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cuestionario de Expectativas y Valores (EVQ)</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+        body { font-family: 'Inter', sans-serif; background-color: #f3f4f6; }
+        .radio-group input[type="radio"] {
+            width: 1.5rem;
+            height: 1.5rem;
+            accent-color: #2563eb;
+            cursor: pointer;
+        }
+        .progress-bar { transition: width 1s ease-in-out; }
+    </style>
+</head>
+<body class="text-gray-800 antialiased min-h-screen flex flex-col">
+
+    <!-- Header -->
+    <header class="bg-blue-700 text-white shadow-md py-6">
+        <div class="max-w-4xl mx-auto px-4">
+            <h1 class="text-2xl md:text-3xl font-bold">Expectancy Value Questionnaire (EVQ)</h1>
+            <p class="text-blue-100 mt-2 text-sm md:text-base">Versión Colombiana Validada (EFL College Students) <br> Por: Dr. Andy Parra-Martínez - Lina Beatriz Barrero-Molina (Año 2021)</p>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-grow max-w-4xl mx-auto px-4 py-8 w-full">
+        
+        <!-- Introduction -->
+        <div id="intro-section" class="bg-white rounded-xl shadow-sm p-6 md:p-8 mb-8 border border-gray-100">
+            <h2 class="text-xl font-bold text-gray-800 mb-4">Instrucciones</h2>
+            <p class="mb-4">Por favor evalúe los siguientes ítems de acuerdo a las opciones del enunciado. Tenga en cuenta las diferentes escalas y seleccione el número que mejor represente su opinión.</p>
+            <p class="text-sm text-gray-500 italic">Sus respuestas serán utilizadas para analizar su nivel de motivación hacia el aprendizaje del idioma inglés.</p>
+        </div>
+
+        <!-- Questionnaire Form -->
+        <form id="evq-form" class="space-y-6">
+            <div id="questions-container" class="space-y-6">
+                <!-- Questions will be dynamically injected here by JavaScript -->
+            </div>
+
+            <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-100 flex flex-col sm:flex-row justify-between items-center gap-4">
+                <p class="text-sm text-gray-500">Asegúrese de contestar todas las preguntas.</p>
+                <button type="submit" class="w-full sm:w-auto bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-8 rounded-lg shadow-md transition duration-300">
+                    Enviar y Ver Resultados
+                </button>
+            </div>
+        </form>
+
+        <!-- Results Section (Hidden initially) -->
+        <div id="results-section" class="hidden bg-white rounded-xl shadow-md border border-gray-100 overflow-hidden">
+            <div class="bg-blue-50 border-b border-blue-100 p-6 md:p-8 text-center">
+                <h2 class="text-3xl font-bold text-blue-800 mb-2">Resultados de tu Evaluación</h2>
+                <p class="text-gray-600">Basado en la Teoría de Expectativas y Valores (Expectancy-Value Theory)</p>
+            </div>
+
+            <div class="p-6 md:p-8">
+                <!-- Main Message -->
+                <div id="feedback-message" class="mb-8 p-5 bg-gray-50 rounded-lg border border-gray-200 text-gray-700 leading-relaxed">
+                    <!-- Feedback injected via JS -->
+                </div>
+
+                <!-- Main Factors Chart -->
+                <h3 class="text-xl font-bold text-gray-800 mb-6 border-b pb-2">Factores Principales</h3>
+                <div class="space-y-5 mb-10" id="main-factors-container">
+                    <!-- Progress bars injected via JS -->
+                </div>
+
+                <!-- Sub-Factors Chart -->
+                <h3 class="text-xl font-bold text-gray-800 mb-6 border-b pb-2">Sub-dimensiones Teóricas</h3>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6" id="sub-factors-container">
+                    <!-- Progress bars injected via JS -->
+                </div>
+                
+                <!-- NEW: Email Draft Section -->
+                <div id="email-section" class="mt-12 bg-indigo-50 rounded-xl p-6 md:p-8 border border-indigo-100 shadow-sm">
+                    <h3 class="text-xl font-bold text-indigo-800 mb-3 flex items-center">
+                        <svg class="w-6 h-6 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path></svg>
+                        Borrador de Correo para tu Docente
+                    </h3>
+                    <p class="text-sm text-indigo-700 mb-4">Sabemos que a veces es difícil comunicarle a los profesores cuando necesitamos ayuda. Basándonos en tus respuestas, hemos redactado este borrador que explica tus dificultades. Puedes editarlo, copiarlo y enviarlo a tu docente.</p>
+                    <textarea id="email-draft-text" class="w-full h-56 p-4 text-sm text-gray-700 border border-indigo-200 rounded-lg focus:ring-indigo-500 focus:border-indigo-500 mb-4 shadow-inner" spellcheck="false"></textarea>
+                    <div class="flex items-center">
+                        <button type="button" onclick="copyEmail()" class="bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-2.5 px-5 rounded-lg shadow transition duration-300 flex items-center">
+                            <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3"></path></svg>
+                            Copiar Borrador
+                        </button>
+                        <p id="copy-feedback" class="text-sm font-medium text-green-600 ml-4 opacity-0 transition-opacity duration-300">¡Copiado al portapapeles!</p>
+                    </div>
+                </div>
+
+                <div class="mt-10 flex flex-col sm:flex-row gap-4 justify-center">
+                    <button type="button" onclick="downloadCSV()" class="bg-green-600 hover:bg-green-700 text-white font-semibold py-3 px-6 rounded-lg shadow transition duration-300 flex items-center justify-center">
+                        <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
+                        Descargar Datos (CSV)
+                    </button>
+                    <button type="button" onclick="location.reload()" class="bg-gray-200 hover:bg-gray-300 text-gray-800 font-semibold py-3 px-6 rounded-lg shadow transition duration-300">
+                        Volver a Empezar
+                    </button>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <footer class="bg-gray-800 text-gray-400 py-6 text-center text-sm">
+        <div class="max-w-4xl mx-auto px-4">
+            <p>App desarrollada para la validación del instrumento EVQ (Universidad Nacional de Colombia).</p>
+            <p class="mt-1">© 2021 Dr. Andy Parra-Martínez & Lina Beatriz Barrero-Molina.</p>
+        </div>
+    </footer>
+
+    <script>
+        // ---------------------------------------------------------
+        // 1. DATA: The 15 Validated Questions based on Factor Analysis
+        // ---------------------------------------------------------
+        const questions = [
+            // FACTOR 2: VALUE ITEMS
+            { id: 'evq1', num: 1, text: 'En general, me parece que hacer los trabajos de inglés es:', minLabel: 'Muy aburrido', maxLabel: 'Muy interesante', type: 'value', sub: 'intrinsic' },
+            { id: 'evq2', num: 2, text: '¿Qué tanto le gusta estudiar inglés?', minLabel: 'No mucho', maxLabel: 'Mucho', type: 'value', sub: 'intrinsic' },
+            { id: 'evq3', num: 3, text: 'Para usted, ¿valdrá la pena la cantidad de esfuerzo que le tomará tener un buen desempeño en los cursos de inglés durante su carrera?', minLabel: 'No vale mucho la pena', maxLabel: 'Vale mucho la pena', type: 'value', sub: 'overall' },
+            { id: 'evq4', num: 4, text: 'Siento que para mí ser bueno expresándome en inglés es:', minLabel: 'Para nada importante', maxLabel: 'Muy importante', type: 'value', sub: 'attainment' },
+            { id: 'evq5', num: 5, text: '¿Qué tan importante es para usted obtener buenas notas en inglés?', minLabel: 'Para nada importante', maxLabel: 'Muy importante', type: 'value', sub: 'attainment' },
+            { id: 'evq6', num: 6, text: 'Considerando lo que quiere hacer luego de graduarse y en lo que quiere trabajar ¿qué tan útil es para usted aprender y hablar inglés?', minLabel: 'Para nada útil', maxLabel: 'Muy útil', type: 'value', sub: 'utility' },
+            { id: 'evq7', num: 7, text: '¿Qué tan útil es el inglés que aprende en los cursos de inglés para su vida diaria fuera de la universidad?', minLabel: 'Para nada útil', maxLabel: 'Muy útil', type: 'value', sub: 'utility' },
+            
+            // FACTOR 1: ABILITY / EXPECTANCY ITEMS
+            { id: 'evq8', num: 8, text: '¿Qué tan bueno para inglés es usted?', minLabel: 'No muy bueno', maxLabel: 'Muy bueno', type: 'ability', sub: 'expectancy' },
+            { id: 'evq9', num: 9, text: 'Si tuviera que ordenar todos los estudiantes en su clase de inglés del peor al mejor en inglés ¿Dónde se ubicaría a usted mismo?', minLabel: 'El peor', maxLabel: 'El mejor', type: 'ability', sub: 'expectancy' },
+            { id: 'evq10', num: 10, text: 'En general, ¿qué tan difícil es el inglés para usted?', minLabel: 'Muy difícil', maxLabel: 'Muy fácil', type: 'ability', sub: 'difficulty' }, // High score = Easy
+            { id: 'evq11', num: 11, text: 'Comparado con los otros estudiantes de su clase ¿Qué tan difícil es el inglés para usted?', minLabel: 'Más difícil', maxLabel: 'Más fácil', type: 'ability', sub: 'difficulty' }, // High score = Easy
+            { id: 'evq12', num: 12, text: 'Comparado con las otras materias de su carrera ¿Qué tan difícil es el inglés para usted?', minLabel: 'La más difícil', maxLabel: 'La más fácil', type: 'ability', sub: 'difficulty' }, // High score = Easy
+            { id: 'evq13', num: 13, text: '¿Qué tan duro tendría que trabajar para lograr un buen desempeño en una clase avanzada de inglés?', minLabel: 'Muy duro', maxLabel: 'No muy duro', type: 'ability', sub: 'cost' }, // High score = Low effort
+            { id: 'evq14', num: 14, text: '¿Qué tan duro tiene que trabajar para obtener buenas notas en inglés?', minLabel: 'Muy duro', maxLabel: 'Muy poco', type: 'ability', sub: 'cost' }, // High score = Low effort
+            { id: 'evq15', num: 15, text: 'Para obtener un buen desempeño en inglés, tengo que esforzarme', minLabel: 'Más en inglés que en otras', maxLabel: 'Más en otras que en inglés', type: 'ability', sub: 'cost' } // High score = Low effort relative to others
+        ];
+
+        let globalResponses = {};
+
+        // ---------------------------------------------------------
+        // 2. UI GENERATION
+        // ---------------------------------------------------------
+        const container = document.getElementById('questions-container');
+
+        questions.forEach((q, index) => {
+            const isGray = index % 2 === 0 ? 'bg-white' : 'bg-gray-50';
+            
+            let html = `
+            <div class="${isGray} p-6 rounded-xl shadow-sm border border-gray-100">
+                <p class="text-lg font-medium text-gray-800 mb-4"><span class="font-bold text-blue-600 mr-2">${q.num}.</span>${q.text}</p>
+                
+                <div class="flex justify-between text-xs sm:text-sm text-gray-500 font-semibold mb-3 px-1">
+                    <span class="w-1/3 text-left">1 - ${q.minLabel}</span>
+                    <span class="w-1/3 text-right">7 - ${q.maxLabel}</span>
+                </div>
+                
+                <div class="radio-group flex justify-between items-center bg-gray-100 rounded-lg p-2 sm:p-4">
+            `;
+            
+            for(let i=1; i<=7; i++) {
+                html += `
+                    <label class="flex flex-col items-center cursor-pointer group">
+                        <input type="radio" name="${q.id}" value="${i}" required class="mb-2">
+                        <span class="text-sm md:text-base font-bold text-gray-600 group-hover:text-blue-600">${i}</span>
+                    </label>
+                `;
+            }
+
+            html += `
+                </div>
+            </div>`;
+            container.innerHTML += html;
+        });
+
+        // ---------------------------------------------------------
+        // 3. FORM SUBMISSION & CALCULATION
+        // ---------------------------------------------------------
+        document.getElementById('evq-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const formData = new FormData(e.target);
+            const responses = {};
+            
+            questions.forEach(q => {
+                responses[q.id] = parseInt(formData.get(q.id));
+            });
+
+            globalResponses = responses;
+            calculateAndDisplayResults(responses);
+            
+            // Optional: Send to Google Sheets automatically
+            sendToGoogleSheets(responses);
+
+            document.getElementById('evq-form').classList.add('hidden');
+            document.getElementById('intro-section').classList.add('hidden');
+            document.getElementById('results-section').classList.remove('hidden');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+
+        function calculateAndDisplayResults(res) {
+            // Helper to get average of specific items
+            const getAvg = (itemIds) => {
+                let sum = 0;
+                itemIds.forEach(id => sum += res[id]);
+                return sum / itemIds.length;
+            };
+
+            // Helper to convert 1-7 scale to percentage (0-100%)
+            const toPercent = (score) => ((score - 1) / 6) * 100;
+
+            // Factor Calculations (As per Author's Factor Analysis)
+            const mainValue = getAvg(['evq1', 'evq2', 'evq3', 'evq4', 'evq5', 'evq6', 'evq7']);
+            const mainAbility = getAvg(['evq8', 'evq9', 'evq10', 'evq11', 'evq12', 'evq13', 'evq14', 'evq15']);
+
+            // Theoretical Sub-factors calculations
+            const intrinsic = getAvg(['evq1', 'evq2']);
+            const attainment = getAvg(['evq4', 'evq5']);
+            const utility = getAvg(['evq6', 'evq7']);
+            
+            // Note on Cost and Difficulty:
+            // The items are scaled such that 7 is "Easy" or "Low Effort". 
+            // To display "Perceived Difficulty" logically to a student (higher % = more difficult), we invert the score: (8 - score).
+            const rawDifficulty = getAvg(['evq10', 'evq11', 'evq12']);
+            const perceivedDifficultyInverted = 8 - rawDifficulty; 
+
+            const rawCost = getAvg(['evq13', 'evq14', 'evq15']);
+            const perceivedCostInverted = 8 - rawCost;
+
+            // Generate UI
+            renderProgressBar('main-factors-container', 'Factor de Valoración (Task Value)', toPercent(mainValue), '#3b82f6'); // Blue
+            renderProgressBar('main-factors-container', 'Factor de Habilidad y Expectativas (Ability/Expectancy)', toPercent(mainAbility), '#10b981'); // Green
+
+            renderProgressBar('sub-factors-container', 'Valor Intrínseco / Interés', toPercent(intrinsic), '#8b5cf6'); // Purple
+            renderProgressBar('sub-factors-container', 'Valor de Consecución / Importancia', toPercent(attainment), '#f59e0b'); // Amber
+            renderProgressBar('sub-factors-container', 'Valor de Utilidad', toPercent(utility), '#0ea5e9'); // Light blue
+            
+            // Note: Displaying the inverted score so the bar visually represents "Difficulty" and "Effort" weight.
+            renderProgressBar('sub-factors-container', 'Dificultad Percibida de la Tarea', toPercent(perceivedDifficultyInverted), '#ef4444'); // Red
+            renderProgressBar('sub-factors-container', 'Costo / Esfuerzo Percibido', toPercent(perceivedCostInverted), '#f97316'); // Orange
+
+            // Generate Feedback text
+            generateFeedbackText(mainValue, mainAbility, perceivedDifficultyInverted);
+            
+            // Generate Email Draft
+            generateEmailDraft(mainAbility, perceivedDifficultyInverted, perceivedCostInverted);
+        }
+
+        function renderProgressBar(containerId, label, percentage, color) {
+            const container = document.getElementById(containerId);
+            const p = Math.round(percentage);
+            
+            let html = `
+            <div class="mb-4">
+                <div class="flex justify-between items-end mb-1">
+                    <span class="text-sm font-semibold text-gray-700">${label}</span>
+                    <span class="text-sm font-bold text-gray-900">${p}%</span>
+                </div>
+                <div class="w-full bg-gray-200 rounded-full h-3">
+                    <div class="progress-bar h-3 rounded-full" style="width: 0%; background-color: ${color};" data-target="${p}%"></div>
+                </div>
+            </div>
+            `;
+            container.innerHTML += html;
+
+            // Animation effect
+            setTimeout(() => {
+                const bars = document.querySelectorAll('.progress-bar');
+                bars.forEach(bar => {
+                    bar.style.width = bar.getAttribute('data-target');
+                });
+            }, 100);
+        }
+
+        function generateFeedbackText(value, ability, difficulty) {
+            const valPct = ((value - 1) / 6) * 100;
+            const abPct = ((ability - 1) / 6) * 100;
+            const diffPct = ((difficulty - 1) / 6) * 100;
+
+            let msg = `<p class="mb-3"><strong>Resumen de tu Perfil Motivacional:</strong></p><ul class="list-disc pl-5 space-y-2">`;
+
+            if (valPct >= 70) {
+                msg += `<li><strong class="text-blue-700">Alta Valoración:</strong> Consideras que aprender inglés es muy valioso para ti. Encuentras la tarea interesante, importante para tu identidad y muy útil para tus metas futuras. ¡Mantén este propósito en mente!</li>`;
+            } else if (valPct >= 40) {
+                msg += `<li><strong class="text-blue-700">Valoración Moderada:</strong> Reconoces el valor del inglés, pero quizás aún no conectas completamente el aprendizaje con tus metas o intereses personales. Explorar temas que te apasionen en inglés puede ayudar.</li>`;
+            } else {
+                msg += `<li><strong class="text-blue-700">Baja Valoración:</strong> Actualmente no percibes un alto valor o utilidad en aprender inglés. Trata de reflexionar sobre cómo este idioma puede abrirte puertas a futuro.</li>`;
+            }
+
+            if (abPct >= 70) {
+                msg += `<li><strong class="text-green-700">Alta Confianza:</strong> Tienes una fuerte expectativa de éxito y confías en tus habilidades frente a tus compañeros. Esta confianza es clave para mantener la perseverancia.</li>`;
+            } else if (abPct >= 40) {
+                msg += `<li><strong class="text-green-700">Confianza Moderada:</strong> Tienes una percepción promedio de tus habilidades. Recuerda que la habilidad no es fija; se desarrolla con práctica constante.</li>`;
+            } else {
+                msg += `<li><strong class="text-green-700">Baja Confianza:</strong> Puede que dudes de tus habilidades actuales en inglés. Recuerda que el aprendizaje de idiomas requiere tiempo y cometer errores es parte del proceso.</li>`;
+            }
+
+            if (diffPct >= 70) {
+                msg += `<li><strong class="text-red-600">Alto Costo/Dificultad Percibida:</strong> Percibes que el inglés es una materia difícil que requiere mucho sacrificio en comparación con otras áreas. Asegúrate de pedir apoyo y dividir tus tareas de estudio.</li>`;
+            }
+
+            msg += `</ul>`;
+            document.getElementById('feedback-message').innerHTML = msg;
+        }
+
+        function generateEmailDraft(ability, difficulty, cost) {
+            const abPct = ((ability - 1) / 6) * 100;
+            const diffPct = ((difficulty - 1) / 6) * 100;
+            const costPct = ((cost - 1) / 6) * 100;
+
+            let struggles = [];
+            
+            if (diffPct >= 60) {
+                struggles.push("encuentro que el contenido y las actividades de la clase me resultan bastante difíciles");
+            }
+            if (costPct >= 60) {
+                struggles.push("siento que debo invertir un esfuerzo excesivamente alto en comparación con mis otras materias para mantener un buen desempeño");
+            }
+            if (abPct <= 40) {
+                struggles.push("actualmente no me siento con mucha confianza en mis habilidades frente a mis demás compañeros");
+            }
+
+            let bodyText = "";
+            if (struggles.length > 0) {
+                bodyText = "Específicamente, he notado que " + struggles.join(", y además, ") + ".\\n\\n";
+                bodyText += "Me gustaría saber si me podría brindar alguna orientación, si podríamos agendar un espacio de tutoría, o si me puede recomendar estrategias y recursos de estudio específicos para superar estos retos. Quiero mejorar y aprovechar al máximo la clase.";
+            } else {
+                bodyText = "Afortunadamente, me siento bien con mi nivel de habilidad y la dificultad de la clase, pero soy consciente de que siempre se puede mejorar. Me gustaría saber qué recursos, lecturas o estrategias me recomienda para seguir avanzando y aprovechar al máximo su curso.";
+            }
+
+            const emailText = `Estimado/a profesor/a [Nombre del Profesor],
+
+Espero que se encuentre muy bien.
+
+Le escribo porque recientemente realicé un cuestionario de autoevaluación (basado en la Teoría de Expectativas y Valores) sobre mi motivación y percepción de mi aprendizaje en inglés, y me gustaría compartirle brevemente mis resultados para pedirle su apoyo.
+
+${bodyText}
+
+Le agradezco de antemano su comprensión, su tiempo y cualquier ayuda que me pueda brindar. Quedo atento/a a sus indicaciones.
+
+Atentamente,
+
+[Tu Nombre]
+[Tu Código / Curso]`;
+
+            document.getElementById('email-draft-text').value = emailText;
+        }
+
+        function copyEmail() {
+            const textarea = document.getElementById('email-draft-text');
+            textarea.select();
+            document.execCommand('copy');
+            
+            const feedback = document.getElementById('copy-feedback');
+            feedback.classList.remove('opacity-0');
+            
+            setTimeout(() => {
+                feedback.classList.add('opacity-0');
+            }, 3000);
+        }
+
+        // ---------------------------------------------------------
+        // 4. DATA EXPORT & INTEGRATION
+        // ---------------------------------------------------------
+        function downloadCSV() {
+            if (Object.keys(globalResponses).length === 0) return;
+
+            let csvContent = "data:text/csv;charset=utf-8,";
+            // Header row
+            const headers = Object.keys(globalResponses).join(",");
+            csvContent += headers + "\r\n";
+            // Data row
+            const values = Object.values(globalResponses).join(",");
+            csvContent += values + "\r\n";
+
+            const encodedUri = encodeURI(csvContent);
+            const link = document.createElement("a");
+            link.setAttribute("href", encodedUri);
+            
+            const date = new Date().toISOString().split('T')[0];
+            link.setAttribute("download", `EVQ_Resultados_${date}.csv`);
+            document.body.appendChild(link); // Required for FF
+            
+            link.click();
+            document.body.removeChild(link);
+        }
+
+        /* * ==========================================================
+         * INSTRUCTIONS FOR GOOGLE SHEETS INTEGRATION
+         * ==========================================================
+         * 1. Go to Google Sheets, create a new spreadsheet.
+         * 2. Click Extensions > Apps Script.
+         * 3. Delete any code and paste this exactly:
+         * function doPost(e) {
+                try {
+                    var sheet = SpreadsheetApp.getActiveSpreadsheet().getActiveSheet();
+                    var data = JSON.parse(e.postData.contents);
+                    
+                    // If sheet is empty, add headers first
+                    if (sheet.getLastRow() === 0) {
+                        var headers = ['Timestamp'];
+                        for (var key in data) { headers.push(key); }
+                        sheet.appendRow(headers);
+                    }
+                    
+                    // Add the row data
+                    var row = [new Date()];
+                    // Use keys to ensure correct order
+                    var currentHeaders = sheet.getRange(1, 2, 1, sheet.getLastColumn() - 1).getValues()[0];
+                    for (var i = 0; i < currentHeaders.length; i++) {
+                        row.push(data[currentHeaders[i]] || "");
+                    }
+                    sheet.appendRow(row);
+                    
+                    return ContentService.createTextOutput(JSON.stringify({result: 'success'})).setMimeType(ContentService.MimeType.JSON);
+                } catch(error) {
+                    return ContentService.createTextOutput(JSON.stringify({result: 'error', error: error})).setMimeType(ContentService.MimeType.JSON);
+                }
+            }
+         * * 4. Click "Deploy" > "New deployment".
+         * 5. Type: "Web App". Execute as: "Me". Who has access: "Anyone".
+         * 6. Click Deploy. Authorize the permissions.
+         * 7. Copy the "Web app URL" provided.
+         * 8. Paste that URL into the variable `GOOGLE_APPS_SCRIPT_URL` below.
+         * ==========================================================
+         */
+        
+        const GOOGLE_APPS_SCRIPT_URL = ""; // <-- PASTE YOUR APP SCRIPT URL HERE
+
+        function sendToGoogleSheets(data) {
+            if (!GOOGLE_APPS_SCRIPT_URL) {
+                console.log("No Google Apps Script URL configured. Skipping remote save. Download CSV locally instead.");
+                return;
+            }
+
+            fetch(GOOGLE_APPS_SCRIPT_URL, {
+                method: 'POST',
+                mode: 'no-cors', // Important for avoiding CORS issues with simple Google script deploys
+                cache: 'no-cache',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify(data)
+            })
+            .then(response => console.log('Data successfully sent to Google Sheets.'))
+            .catch(error => console.error('Error sending to Google Sheets:', error));
+        }
+
+    </script>
+</body>
+</html>
